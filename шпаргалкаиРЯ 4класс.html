@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Интерактивная шпаргалка — Русский язык, 4 класс</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Pangolin&family=Nunito:wght@400;600;700;800&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --primary: #2196F3;
+    --accent: #FF6B35;
+    --success: #4CAF50;
+    --warning: #FFC107;
+    --danger: #F44336;
+    --purple: #9C27B0;
+  }
+  
+  html { scroll-behavior: smooth; }
+  
+  body {
+    font-family: 'Nunito', 'Comfortaa', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  
+  /* ===== ФОН С БУКВАМИ И СЛОВАМИ ===== */
+  .letter-background {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  
+  .floating-letter {
+    position: absolute;
+    font-family: 'Pangolin', cursive;
+    font-weight: bold;
+    opacity: 0.08;
+    animation: float 20s ease-in-out infinite;
+    user-select: none;
+  }
+  
+  .floating-word {
+    position: absolute;
+    font-family: 'Pangolin', cursive;
+    font-weight: bold;
+    opacity: 0.06;
+    animation: floatWord 25s ease-in-out infinite;
+    user-select: none;
+    white-space: nowrap;
+  }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-20px) rotate(5deg); }
+    50% { transform: translateY(-40px) rotate(0deg); }
+    75% { transform: translateY(-20px) rotate(-5deg); }
+  }
+  
+  @keyframes floatWord {
+    0%, 100% { transform: translateX(0) translateY(0); }
+    33% { transform: translateX(30px) translateY(-20px); }
+    66% { transform: translateX(-20px) translateY(-40px); }
+  }
+  
+  /* ===== ОСНОВНОЙ КОНТЕЙНЕР ===== */
+  .poster {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+  }
+  
+  /* ===== ШАПКА ===== */
+  .header {
+    text-align: center;
+    padding: 30px 20px 20px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 25px;
+    margin-bottom: 20px;
+    border: 3px solid rgba(255,255,255,0.8);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  }
+  .header h1 {
+    font-family: 'Pangolin', cursive;
+    font-size: 58px;
+    color: #FF6B35;
+    text-shadow: 3px 3px 0 rgba(255,255,255,0.5), 5px 5px 0 rgba(0,0,0,0.1);
+    letter-spacing: 3px;
+    margin-bottom: 5px;
+    animation: bounceIn 1s ease-out;
+  }
+  .header h2 {
+    font-family: 'Pangolin', cursive;
+    font-size: 32px;
+    color: #2196F3;
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+    margin-bottom: 5px;
+  }
+  .header .class-num {
+    font-family: 'Pangolin', cursive;
+    font-size: 72px;
+    background: linear-gradient(135deg, #FF6B35, #FFD93D, #6BCB77, #4D96FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(3px 3px 0 rgba(255,255,255,0.8));
+    display: inline-block;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  @keyframes bounceIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  
+  /* ===== ПРОГРЕСС-БАР ===== */
+  .progress-bar {
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px;
+    padding: 15px 25px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.8);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+  .progress-title {
+    font-family: 'Pangolin', cursive;
+    font-size: 18px;
+    color: #1565C0;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .progress-track {
+    height: 20px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid rgba(33,150,243,0.3);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50, #8BC34A, #CDDC39);
+    width: 0%;
+    transition: width 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 12px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+  }
+  
+  /* ===== НАВИГАЦИЯ-ТАБЫ ===== */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+    justify-content: center;
+  }
+  .tab-btn {
+    font-family: 'Pangolin', cursive;
+    font-size: 16px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(255,255,255,0.95);
+    color: #333;
+    border: 3px solid transparent;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .tab-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #FF6B35, #FFD93D);
+    color: white;
+    border-color: white;
+    transform: scale(1.05);
+  }
+  .tab-btn .tab-icon {
+    font-size: 20px;
+    margin-right: 5px;
+  }
+  .tab-btn .check-mark {
+    position: absolute;
+    top: 5px; right: 5px;
+    background: #4CAF50;
+    color: white;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    font-size: 12px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .tab-btn.completed .check-mark {
+    display: flex;
+  }
+  
+  /* ===== КОНТЕНТНАЯ ОБЛАСТЬ ===== */
+  .content-area {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 25px;
+    padding: 25px;
+    margin-bottom: 20px;
+    border: 3px solid rgba(255,255,255,0.8);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    min-height: 400px;
+  }
+  .tab-content {
+    display: none;
+    animation: fadeIn 0.5s ease;
+  }
+  .tab-content.active {
+    display: block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  /* ===== КАРТОЧКИ-АККОРДЕОНЫ ===== */
+  .accordion {
+    margin-bottom: 15px;
+  }
+  .accordion-header {
+    background: linear-gradient(135deg, #FFF9C4, #FFECB3);
+    border: 3px solid #FFD54F;
+    border-radius: 15px;
+    padding: 15px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    font-family: 'Pangolin', cursive;
+    font-size: 20px;
+    color: #F57F17;
+  }
+  .accordion-header:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+  }
+  .accordion-header .arrow {
+    transition: transform 0.3s ease;
+    font-size: 24px;
+  }
+  .accordion-header.open .arrow {
+    transform: rotate(180deg);
+  }
+  .accordion-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s ease;
+    background: rgba(255,255,255,0.9);
+    border-radius: 0 0 15px 15px;
+    margin-top: -3px;
+  }
+  .accordion-body.open {
+    max-height: 2000px;
+    padding: 20px;
+    border: 3px solid #FFD54F;
+    border-top: none;
+  }
+  
+  /* ===== ЦВЕТНЫЕ КАРТОЧКИ ===== */
+  .rule-card {
+    border-radius: 15px;
+    padding: 18px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .rule-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  }
+  .rule-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left 0.5s ease;
+  }
+  .rule-card:hover::before {
+    left: 100%;
+  }
+  .rule-card h4 {
+    font-family: 'Pangolin', cursive;
+    font-size: 18px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rule-card p, .rule-card li {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #333;
+  }
+  .rule-card ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  .rule-card ul li {
+    padding: 5px 0;
+    padding-left: 25px;
+    position: relative;
+  }
+  .rule-card ul li::before {
+    content: '✦';
+    position: absolute;
+    left: 0;
+    font-weight: bold;
+  }
+  
+  .card-yellow { background: linear-gradient(135deg, #FFF9C4, #FFECB3); border: 3px solid #FFD54F; }
+  .card-yellow h4 { color: #F57F17; }
+  .card-yellow ul li::before { color: #F57F17; }
+  
+  .card-green { background: linear-gradient(135deg, #C8E6C9, #A5D6A7); border: 3px solid #81C784; }
+  .card-green h4 { color: #2E7D32; }
+  .card-green ul li::before { color: #2E7D32; }
+  
+  .card-blue { background: linear-gradient(135deg, #BBDEFB, #90CAF9); border: 3px solid #64B5F6; }
+  .card-blue h4 { color: #1565C0; }
+  .card-blue ul li::before { color: #1565C0; }
+  
+  .card-pink { background: linear-gradient(135deg, #F8BBD0, #F48FB1); border: 3px solid #EC407A; }
+  .card-pink h4 { color: #C2185B; }
+  .card-pink ul li::before { color: #C2185B; }
+  
+  .card-purple { background: linear-gradient(135deg, #E1BEE7, #CE93D8); border: 3px solid #AB47BC; }
+  .card-purple h4 { color: #7B1FA2; }
+  .card-purple ul li::before { color: #7B1FA2; }
+  
+  .card-orange { background: linear-gradient(135deg, #FFE0B2, #FFCC80); border: 3px solid #FFA726; }
+  .card-orange h4 { color: #E65100; }
+  .card-orange ul li::before { color: #E65100; }
+  
+  .card-teal { background: linear-gradient(135deg, #B2DFDB, #80CBC4); border: 3px solid #4DB6AC; }
+  .card-teal h4 { color: #00695C; }
+  .card-teal ul li::before { color: #00695C; }
+  
+  /* ===== ИНТЕРАКТИВНЫЕ ТАБЛИЦЫ ===== */
+  .interactive-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+    margin: 15px 0;
+    font-size: 14px;
+  }
+  .interactive-table th {
+    background: linear-gradient(135deg, #42A5F5, #1E88E5);
+    color: white;
+    padding: 10px;
+    border-radius: 8px;
+    font-family: 'Pangolin', cursive;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .interactive-table th:hover {
+    transform: scale(1.05);
+    background: linear-gradient(135deg, #1E88E5, #1565C0);
+  }
+  .interactive-table td {
+    background: rgba(255,255,255,0.9);
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .interactive-table td:hover {
+    background: #FFF9C4;
+    transform: scale(1.05);
+    border-color: #FFD54F;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  }
+  .interactive-table td.highlight {
+    background: #FFD54F !important;
+    border-color: #FF6B35;
+    font-weight: bold;
+    animation: highlightPulse 1s ease;
+  }
+  @keyframes highlightPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .interactive-table tr td:first-child {
+    background: linear-gradient(135deg, #FFE0B2, #FFCC80);
+    font-weight: bold;
+    font-family: 'Pangolin', cursive;
+  }
+  
+  /* ===== МИНИ-ТЕСТ ===== */
+  .quiz-section {
+    background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(240,248,255,0.95));
+    border-radius: 20px;
+    padding: 25px;
+    margin-top: 20px;
+    border: 3px dashed #90CAF9;
+  }
+  .quiz-section h3 {
+    font-family: 'Pangolin', cursive;
+    font-size: 24px;
+    color: #1565C0;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .quiz-question {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 3px solid #BBDEFB;
+    transition: all 0.3s ease;
+  }
+  .quiz-question.correct {
+    border-color: #4CAF50;
+    background: #E8F5E9;
+  }
+  .quiz-question.incorrect {
+    border-color: #F44336;
+    background: #FFEBEE;
+  }
+  .quiz-question p {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #333;
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .quiz-option {
+    padding: 12px;
+    background: #F5F5F5;
+    border: 2px solid #E0E0E0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    font-size: 14px;
+  }
+  .quiz-option:hover {
+    background: #E3F2FD;
+    border-color: #2196F3;
+    transform: translateY(-2px);
+  }
+  .quiz-option.selected {
+    background: #BBDEFB;
+    border-color: #2196F3;
+  }
+  .quiz-option.correct-answer {
+    background: #C8E6C9;
+    border-color: #4CAF50;
+    color: #2E7D32;
+    font-weight: bold;
+  }
+  .quiz-option.wrong-answer {
+    background: #FFCDD2;
+    border-color: #F44336;
+    color: #C62828;
+  }
+  .quiz-feedback {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    display: none;
+  }
+  .quiz-feedback.show {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+  .quiz-feedback.correct {
+    background: #C8E6C9;
+    color: #2E7D32;
+  }
+  .quiz-feedback.incorrect {
+    background: #FFCDD2;
+    color: #C62828;
+  }
+  
+  .quiz-result {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #FFD93D, #FF6B35);
+    border-radius: 15px;
+    color: white;
+    font-family: 'Pangolin', cursive;
+    font-size: 24px;
+    margin-top: 20px;
+    display: none;
+  }
+  .quiz-result.show {
+    display: block;
+    animation: bounceIn 0.5s ease;
+  }
+  
+  .btn-check {
+    display: block;
+    margin: 20px auto 0;
+    padding: 15px 40px;
+    background: linear-gradient(135deg, #4CAF50, #8BC34A);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-family: 'Pangolin', cursive;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(76,175,80,0.4);
+  }
+  .btn-check:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(76,175,80,0.6);
+  }
+  .btn-check:disabled {
+    background: #BDBDBD;
+    cursor: not-allowed;
+    transform: none;
+  }
+  
+  /* ===== СЛОВАРНЫЕ СЛОВА С ПОИСКОМ ===== */
+  .vocab-search {
+    width: 100%;
+    padding: 12px 20px;
+    border: 3px solid #90CAF9;
+    border-radius: 25px;
+    font-size: 16px;
+    font-family: 'Nunito', sans-serif;
+    margin-bottom: 15px;
+    outline: none;
+    transition: all 0.3s ease;
+  }
+  .vocab-search:focus {
+    border-color: #2196F3;
+    box-shadow: 0 0 15px rgba(33,150,243,0.3);
+  }
+  .vocab-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 10px;
+  }
+  .vocab-word {
+    background: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    border: 2px solid #BBDEFB;
+    color: #333;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .vocab-word:hover {
+    background: #FFD54F;
+    border-color: #FF6B35;
+    transform: scale(1.1);
+  }
+  .vocab-word.learned {
+    background: #C8E6C9;
+    border-color: #4CAF50;
+    text-decoration: line-through;
+  }
+  
+  /* ===== КНОПКА НАВЕРХ ===== */
+  .scroll-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #FF6B35, #FFD93D);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 24px;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .scroll-top.visible {
+    opacity: 1;
+  }
+  .scroll-top:hover {
+    transform: translateY(-5px) scale(1.1);
+  }
+  
+  /* ===== АДАПТИВНОСТЬ ===== */
+  @media (max-width: 768px) {
+    .header h1 { font-size: 36px; }
+    .header h2 { font-size: 22px; }
+    .header .class-num { font-size: 48px; }
+    .tab-btn { font-size: 13px; padding: 8px 12px; }
+    .quiz-options { grid-template-columns: 1fr; }
+  }
+  
+  /* ===== СКРОЛЛБАР ===== */
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.3); }
+  ::-webkit-scrollbar-thumb { 
+    background: linear-gradient(180deg, #2196F3, #1565C0); 
+    border-radius: 5px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #0D47A1; }
+</style>
+</head>
+<body>
+
+<!-- Фон с буквами и словами -->
+<div class="letter-background" id="letterBackground"></div>
+
+<!-- Основной контент -->
+<div class="poster">
+  
+  <!-- Шапка -->
+  <div class="header">
+    <h1>ШПАРГАЛКА</h1>
+    <h2>по русскому языку</h2>
+    <div class="class-num">4 КЛАСС</div>
+  </div>
+  
+  <!-- Прогресс-бар -->
+  <div class="progress-bar">
+    <div class="progress-title">
+      <span>📚 Твой прогресс изучения</span>
+      <span id="progressPercent">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill">0%</div>
+    </div>
+  </div>
+  
+  <!-- Навигация-табы -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="sentence">
+      <span class="tab-icon">🏗️</span>Предложение
+      <span class="check-mark">✓</span>
+    </button>
+    <button class="tab-btn" data-tab="spelling">
+      <span class="tab-icon">🔍</span>Орфограммы
+      <span class="check-mark">✓</span>
+    </button>
+    <button class="tab-btn" data-tab="noun">
+      <span class="tab-icon">📦</span>Существительное
+      <span class="check-mark">✓</span>
+    </button>
+    <button class="tab-btn" data-tab="adjective">
+      <span class="tab-icon">🎨</span>Прилагательное
+      <span class="check-mark">✓</span>
+    </button>
+    <button class="tab-btn" data-tab="verb">
+      <span class="tab-icon">⚡</span>Глагол
+      <span class="check-mark">✓</span>
+    </button>
+    <button class="tab-btn" data-tab="adverb">
+      <span class="tab-icon">🧭</span>Наречие
+      <span class="check-mark">✓</span>
+    </button>
+    <button class="tab-btn" data-tab="vocab">
+      <span class="tab-icon">🎒</span>Словарь
+      <span class="check-mark">✓</span>
+    </button>
+    <button class="tab-btn" data-tab="quiz">
+      <span class="tab-icon">🏆</span>Тест
+      <span class="check-mark">✓</span>
+    </button>
+  </div>
+  
+  <!-- Контентная область -->
+  <div class="content-area">
+    
+    <!-- ВКЛАДКА 1: ПРЕДЛОЖЕНИЕ -->
+    <div class="tab-content active" id="tab-sentence">
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🏗️ Однородные члены предложения</span>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          <div class="rule-card card-yellow">
+            <h4>📌 Что такое однородные члены?</h4>
+            <p>Это члены предложения, которые отвечают на <b>один вопрос</b> и зависят от <b>одного слова</b>. Могут быть как главными, так и второстепенными.</p>
+            <p style="margin-top:10px;"><i>Пример: Мама читала интересную и увлекательную книгу.</i></p>
+          </div>
+          <div class="rule-card card-green">
+            <h4>✏️ Правила постановки запятой</h4>
+            <ul>
+              <li><b>Запятая ставится</b> при интонации перечисления (без союзов): <i>В саду росли розы, лилии, тюльпаны.</i></li>
+              <li><b>Запятая НЕ ставится</b> перед одиночным союзом <b>И</b>: <i>Мама и папа читали книгу.</i></li>
+              <li><b>Запятая ВСЕГДА ставится</b> перед союзами <b>А, НО</b>: <i>Не большой, но уютный дом.</i></li>
+            </ul>
+          </div>
+          <div class="rule-card card-blue">
+            <h4>💡 Запомни!</h4>
+            <p>Однородные члены могут иметь при себе <b>зависимые слова</b>. Подчёркиваются так же, как и одиночные члены предложения.</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🔎 Главные и второстепенные члены</span>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          <table class="interactive-table">
+            <tr>
+              <th>Член предложения</th>
+              <th>Вопрос</th>
+              <th>Чем выражен</th>
+            </tr>
+            <tr>
+              <td><b>Подлежащее</b></td>
+              <td>Кто? Что?</td>
+              <td>Сущ. или местоим. в И.п.</td>
+            </tr>
+            <tr>
+              <td><b>Сказуемое</b></td>
+              <td>Что делать? Что сделать?</td>
+              <td>Глагол</td>
+            </tr>
+            <tr>
+              <td><b>Дополнение</b></td>
+              <td>Кого? Чего? Кому? и др.</td>
+              <td>Сущ. в косв. падеже</td>
+            </tr>
+            <tr>
+              <td><b>Определение</b></td>
+              <td>Какой? Чей?</td>
+              <td>Прилагательное</td>
+            </tr>
+            <tr>
+              <td><b>Обстоятельство</b></td>
+              <td>Как? Где? Куда? Когда?</td>
+              <td>Наречие или сущ. с предлогом</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ВКЛАДКА 2: ОРФОГРАММЫ -->
+    <div class="tab-content" id="tab-spelling">
+      <div class="rule-card card-yellow">
+        <h4>🔍 Безударная гласная в корне</h4>
+        <p>Проверяем <b>ударением</b> — подбираем однокоренное слово, где гласная под ударением:</p>
+        <ul>
+          <li>вод<b>а</b> — в<b>о</b>ды</li>
+          <li>тр<b>а</b>ва — тр<b>а</b>вка</li>
+          <li>л<b>е</b>сной — л<b>е</b>с</li>
+        </ul>
+      </div>
+      
+      <div class="rule-card card-green">
+        <h4>🔍 Парный согласный в корне</h4>
+        <p>Проверяем так, чтобы после согласного стоял <b>гласный звук</b>:</p>
+        <ul>
+          <li>ду[п] — дуб<b>ы</b></li>
+          <li>ска[з]ка — ска<b>з</b>очный</li>
+          <li>ло[ш]ка — ло<b>ж</b>ечка</li>
+        </ul>
+      </div>
+      
+      <div class="rule-card card-blue">
+        <h4>🔍 Непроизносимый согласный</h4>
+        <p>Подбираем слово, где звук слышен чётко:</p>
+        <ul>
+          <li>со[л]нце — со<b>л</b>нышко</li>
+          <li>чес[т]ный — чес<b>т</b>ь</li>
+          <li>се[р]дце — се<b>р</b>дечко</li>
+        </ul>
+        <p style="margin-top:10px;"><b>⚠️ Слова-исключения (запомни!):</b> чувство, лестница, сердце, солнце, местный, честный, поздний, звёздный, опасный, прекрасный, ужасный, безвестный, безучастный, безгласный.</p>
+      </div>
+      
+      <div class="rule-card card-pink">
+        <h4>🚦 Разделительные Ъ и Ь</h4>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+          <div style="background:rgba(33,150,243,0.2); padding:10px; border-radius:10px; border:2px solid #2196F3;">
+            <b style="color:#1565C0;">РАЗДЕЛИТЕЛЬНЫЙ Ъ</b><br>
+            Пишется <b>ТОЛЬКО</b> после приставок на согласный перед <b>е, ё, ю, я</b><br>
+            <i>подъём, съел, объявление</i>
+          </div>
+          <div style="background:rgba(156,39,176,0.2); padding:10px; border-radius:10px; border:2px solid #9C27B0;">
+            <b style="color:#7B1FA2;">РАЗДЕЛИТЕЛЬНЫЙ Ь</b><br>
+            Пишется в корне или после корня перед <b>е, ё, ю, я, и</b><br>
+            <i>вьюга, листья, соловьи</i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="rule-card card-purple">
+        <h4>✏️ Мягкий знак после шипящих</h4>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+          <div style="background:rgba(76,175,80,0.2); padding:10px; border-radius:10px; border:2px solid #4CAF50;">
+            <b style="color:#2E7D32;">✓ Ь ПИШЕТСЯ</b><br>
+            У сущ. <b>женского рода</b> после шипящих:<br>
+            <i>ночь, мышь, рожь, дочь</i>
+          </div>
+          <div style="background:rgba(244,67,54,0.1); padding:10px; border-radius:10px; border:2px solid #F44336;">
+            <b style="color:#C62828;">✗ Ь НЕ ПИШЕТСЯ</b><br>
+            У сущ. <b>мужского рода</b> после шипящих:<br>
+            <i>мяч, грач, богатырь, нож</i>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ВКЛАДКА 3: СУЩЕСТВИТЕЛЬНОЕ -->
+    <div class="tab-content" id="tab-noun">
+      <div class="rule-card card-yellow">
+        <h4>📦 Три склонения существительных</h4>
+        <p>Определяем по <b>роду</b> и <b>окончанию</b> в начальной форме (И.п., ед.ч.):</p>
+        <table class="interactive-table">
+          <tr>
+            <th>Склонение</th>
+            <th>Род</th>
+            <th>Окончание</th>
+            <th>Примеры</th>
+          </tr>
+          <tr>
+            <td><b>1-е</b></td>
+            <td>Ж.р. и М.р.</td>
+            <td>-а, -я</td>
+            <td>земля, дядя, папа</td>
+          </tr>
+          <tr>
+            <td><b>2-е</b></td>
+            <td>М.р. (нулевое) и Ср.р.</td>
+            <td>□, -о, -е</td>
+            <td>дом, конь, окно, море</td>
+          </tr>
+          <tr>
+            <td><b>3-е</b></td>
+            <td>Ж.р.</td>
+            <td>-ь</td>
+            <td>дочь, рожь, мышь</td>
+          </tr>
+        </table>
+      </div>
+      
+      <div class="rule-card card-green">
+        <h4>🎯 Как проверить безударное падежное окончание?</h4>
+        <p>Подставляем <b>слово-помощник</b> того же склонения:</p>
+        <ul>
+          <li><b>1 скл.:</b> думаю о (ком?) о маме → о земле</li>
+          <li><b>2 скл.:</b> думаю о (чём?) о столе → об окне</li>
+          <li><b>3 скл.:</b> горжусь (кем?) дочерью → мышью</li>
+        </ul>
+      </div>
+      
+      <div class="rule-card card-blue">
+        <h4>✏️ Окончания после шипящих и Ц</h4>
+        <p>В <b>творительном падеже</b>:</p>
+        <ul>
+          <li>Под ударением — пишем <b>О</b>: <i>свеч<b>о</b>й, скворц<b>о</b>м</i></li>
+          <li>Без ударения — пишем <b>Е</b>: <i>туч<b>е</b>й, пальц<b>е</b>м</i></li>
+        </ul>
+      </div>
+      
+      <div class="rule-card card-orange">
+        <h4>📋 Падежные вопросы (запомни!)</h4>
+        <table class="interactive-table">
+          <tr>
+            <th>Падеж</th>
+            <th>Вопросы</th>
+            <th>Предлоги</th>
+          </tr>
+          <tr><td><b>Именительный</b></td><td>Кто? Что?</td><td>—</td></tr>
+          <tr><td><b>Родительный</b></td><td>Кого? Чего?</td><td>у, до, от, из, без, для</td></tr>
+          <tr><td><b>Дательный</b></td><td>Кому? Чему?</td><td>к, по</td></tr>
+          <tr><td><b>Винительный</b></td><td>Кого? Что?</td><td>в, на, за, про, через</td></tr>
+          <tr><td><b>Творительный</b></td><td>Кем? Чем?</td><td>с, над, под, перед, за</td></tr>
+          <tr><td><b>Предложный</b></td><td>О ком? О чём?</td><td>о, об, в, на, при</td></tr>
+        </table>
+      </div>
+    </div>
+    
+    <!-- ВКЛАДКА 4: ПРИЛАГАТЕЛЬНОЕ -->
+    <div class="tab-content" id="tab-adjective">
+      <div class="rule-card card-pink">
+        <h4>🎨 Главное правило прилагательного</h4>
+        <p>Прилагательное всегда стоит в том же <b>роде, числе и падеже</b>, что и существительное, к которому относится.</p>
+        <p style="margin-top:10px;"><b>Алгоритм определения падежа:</b></p>
+        <ol style="padding-left:20px; margin-top:10px;">
+          <li>Найди существительное, к которому относится прилагательное</li>
+          <li>Определи падеж существительного</li>
+          <li>Такой же падеж и у прилагательного</li>
+        </ol>
+      </div>
+      
+      <div class="rule-card card-purple">
+        <h4>📋 Падежные окончания прилагательных</h4>
+        <p style="margin-bottom:10px;"><i>Нажми на ячейку, чтобы увидеть вопрос!</i></p>
+        <table class="interactive-table" id="adjTable">
+          <tr>
+            <th>Падеж</th>
+            <th>М.р.</th>
+            <th>Ж.р.</th>
+            <th>Ср.р.</th>
+            <th>Мн.ч.</th>
+          </tr>
+          <tr>
+            <td><b>И.п.</b></td>
+            <td data-question="Какой?">-ой, -ий, -ый</td>
+            <td data-question="Какая?">-ая, -яя</td>
+            <td data-question="Какое?">-ое, -ее</td>
+            <td data-question="Какие?">-ие, -ые</td>
+          </tr>
+          <tr>
+            <td><b>Р.п.</b></td>
+            <td data-question="Какого?">-ого, -его</td>
+            <td data-question="Какой?">-ой, -ей</td>
+            <td data-question="Какого?">-ого, -его</td>
+            <td data-question="Каких?">-их, -ых</td>
+          </tr>
+          <tr>
+            <td><b>Д.п.</b></td>
+            <td data-question="Какому?">-ому, -ему</td>
+            <td data-question="Какой?">-ой, -ей</td>
+            <td data-question="Какому?">-ому, -ему</td>
+            <td data-question="Каким?">-им, -ым</td>
+          </tr>
+          <tr>
+            <td><b>В.п.</b></td>
+            <td data-question="Какого/Какой?">-ого/-ой</td>
+            <td data-question="Какую?">-ую, -юю</td>
+            <td data-question="Какое?">-ое, -ее</td>
+            <td data-question="Какие/Каких?">-ие/-их</td>
+          </tr>
+          <tr>
+            <td><b>Т.п.</b></td>
+            <td data-question="Каким?">-ым, -им</td>
+            <td data-question="Какой?">-ой, -ей</td>
+            <td data-question="Каким?">-ым, -им</td>
+            <td data-question="Какими?">-ими, -ыми</td>
+          </tr>
+          <tr>
+            <td><b>П.п.</b></td>
+            <td data-question="О каком?">-ом, -ем</td>
+            <td data-question="О какой?">-ой, -ей</td>
+            <td data-question="О каком?">-ом, -ем</td>
+            <td data-question="О каких?">-их, -ых</td>
+          </tr>
+        </table>
+      </div>
+      
+      <div class="rule-card card-teal">
+        <h4>💡 Краткая форма прилагательного</h4>
+        <p>Некоторые прилагательные имеют краткую форму и употребляются как <b>сказуемое</b>:</p>
+        <ul>
+          <li><i>красивый — красив, красива, красиво, красивы</i></li>
+          <li><i>весёлый — весел, весела, весело, веселы</i></li>
+        </ul>
+        <p style="margin-top:10px;">Краткие прилагательные <b>не изменяются по падежам</b>!</p>
+      </div>
+    </div>
+    
+    <!-- ВКЛАДКА 5: ГЛАГОЛ -->
+    <div class="tab-content" id="tab-verb">
+      <div class="rule-card card-blue">
+        <h4>⚡ Неопределённая форма глагола</h4>
+        <ul>
+          <li>Отвечает на вопросы: <b>Что делать? Что сделать?</b></li>
+          <li>Не изменяется по числам и временам</li>
+          <li>Оканчивается на <b>-ТЬ, -ТИ, -ЧЬ</b></li>
+          <li>Примеры: <i>читать, идти, беречь, нести</i></li>
+        </ul>
+      </div>
+      
+      <div class="rule-card card-green">
+        <h4>⏰ Времена глагола</h4>
+        <table class="interactive-table">
+          <tr>
+            <th>Время</th>
+            <th>Когда?</th>
+            <th>Вопросы</th>
+            <th>Пример</th>
+          </tr>
+          <tr>
+            <td><b>Настоящее</b></td>
+            <td>Сейчас</td>
+            <td>Что делает?</td>
+            <td>читает</td>
+          </tr>
+          <tr>
+            <td><b>Прошедшее</b></td>
+            <td>Было</td>
+            <td>Что делал?</td>
+            <td>читал, читала</td>
+          </tr>
+          <tr>
+            <td><b>Будущее</b></td>
+            <td>Будет</td>
+            <td>Что сделает?</td>
+            <td>прочитает</td>
+          </tr>
+        </table>
+        <p style="margin-top:10px;"><b>💡 Отличительный признак прошедшего времени — суффикс -Л-</b></p>
+      </div>
+      
+      <div class="rule-card card-yellow">
+        <h4>🎯 Спряжение глаголов</h4>
+        <p>Определяем по <b>неопределённой форме</b>:</p>
+        <ul>
+          <li><b>II спряжение</b>: все глаголы на <b>-ИТЬ</b> + 11 исключений</li>
+          <li><b>I спряжение</b>: все остальные глаголы</li>
+        </ul>
+        <p style="margin-top:10px;"><b>🚨 11 исключений (II спряжение):</b></p>
+        <p style="background:rgba(255,193,7,0.3); padding:10px; border-radius:10px; margin-top:5px; font-weight:bold;">
+          ГНАТЬ, ДЕРЖАТЬ, СМОТРЕТЬ, ВИДЕТЬ, ДЫШАТЬ, СЛЫШАТЬ, НЕНАВИДЕТЬ, ОБИДЕТЬ, ТЕРПЕТЬ, ЗАВИСЕТЬ, ВЕРТЕТЬ
+        </p>
+        <p style="margin-top:10px; font-style:italic;">«Ко второму же спряженью относят глаголы на -ить, кроме брить, стелить. А ещё: гнать, держать, смотреть и видеть, дышать, слышать, ненавидеть, обидеть, терпеть, зависеть, вертеть»</p>
+      </div>
+      
+      <div class="rule-card card-orange">
+        <h4>📋 Личные окончания глаголов</h4>
+        <table class="interactive-table">
+          <tr>
+            <th>Лицо</th>
+            <th>I спряжение</th>
+            <th>II спряжение</th>
+          </tr>
+          <tr>
+            <td><b>Я</b> (1-е л., ед.ч.)</td>
+            <td>-у, -ю</td>
+            <td>-у, -ю</td>
+          </tr>
+          <tr>
+            <td><b>ТЫ</b> (2-е л., ед.ч.)</td>
+            <td>-ешь</td>
+            <td>-ишь</td>
+          </tr>
+          <tr>
+            <td><b>ОН/ОНА</b> (3-е л., ед.ч.)</td>
+            <td>-ет</td>
+            <td>-ит</td>
+          </tr>
+          <tr>
+            <td><b>МЫ</b> (1-е л., мн.ч.)</td>
+            <td>-ем</td>
+            <td>-им</td>
+          </tr>
+          <tr>
+            <td><b>ВЫ</b> (2-е л., мн.ч.)</td>
+            <td>-ете</td>
+            <td>-ите</td>
+          </tr>
+          <tr>
+            <td><b>ОНИ</b> (3-е л., мн.ч.)</td>
+            <td>-ут, -ют</td>
+            <td>-ат, -ят</td>
+          </tr>
+        </table>
+      </div>
+      
+      <div class="rule-card card-pink">
+        <h4>✏️ -ТЬСЯ или -ТСЯ?</h4>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+          <div style="background:rgba(76,175,80,0.2); padding:12px; border-radius:10px; border:2px solid #4CAF50;">
+            <b style="color:#2E7D32; font-size:18px;">-ТЬСЯ (с Ь)</b><br>
+            Вопрос: <b>Что делать? Что сделать?</b><br>
+            <i>учиться, смеяться, бояться</i>
+          </div>
+          <div style="background:rgba(244,67,54,0.1); padding:12px; border-radius:10px; border:2px solid #F44336;">
+            <b style="color:#C62828; font-size:18px;">-ТСЯ (без Ь)</b><br>
+            Вопрос: <b>Что делает? Что делают?</b><br>
+            <i>учится, смеётся, боится</i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="rule-card card-purple">
+        <h4>🔤 Родовые окончания глаголов прошедшего времени</h4>
+        <table class="interactive-table">
+          <tr>
+            <th>Род</th>
+            <th>Единственное число</th>
+            <th>Множественное число</th>
+          </tr>
+          <tr>
+            <td><b>Мужской</b></td>
+            <td>нулевое (читал)</td>
+            <td>-и (читали)</td>
+          </tr>
+          <tr>
+            <td><b>Женский</b></td>
+            <td>-а (читала)</td>
+            <td>-и (читали)</td>
+          </tr>
+          <tr>
+            <td><b>Средний</b></td>
+            <td>-о (читало)</td>
+            <td>-и (читали)</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    
+    <!-- ВКЛАДКА 6: НАРЕЧИЕ -->
+    <div class="tab-content" id="tab-adverb">
+      <div class="rule-card card-teal">
+        <h4>🧭 Что такое наречие?</h4>
+        <ul>
+          <li><b>Неизменяемая</b> самостоятельная часть речи</li>
+          <li>Обозначает <b>признак действия</b></li>
+          <li>Отвечает на вопросы: <b>Как? Где? Куда? Когда? Откуда?</b></li>
+          <li>В предложении является <b>обстоятельством</b></li>
+        </ul>
+      </div>
+      
+      <div class="rule-card card-yellow">
+        <h4>✏️ Как образуются наречия?</h4>
+        <p>Часто от прилагательных с помощью суффикса <b>-О</b>:</p>
+        <ul>
+          <li>быстрый → быстр<b>о</b></li>
+          <li>яркий → ярк<b>о</b></li>
+          <li>далёкий → далек<b>о</b></li>
+          <li>весёлый → весел<b>о</b></li>
+        </ul>
+      </div>
+      
+      <div class="rule-card card-blue">
+        <h4>📌 Наречия не изменяются!</h4>
+        <p>Наречия <b>не имеют</b> рода, числа и падежа. Они всегда пишутся одинаково.</p>
+        <p style="margin-top:10px;"><b>Примеры наречий:</b></p>
+        <ul>
+          <li><b>Как?</b> — быстро, медленно, ярко, тихо</li>
+          <li><b>Где?</b> — вдалеке, внизу, слева, справа</li>
+          <li><b>Куда?</b> — направо, налево, вверх, вниз</li>
+          <li><b>Когда?</b> — вчера, сегодня, завтра, теперь</li>
+          <li><b>Откуда?</b> — издалека, сверху, снизу</li>
+        </ul>
+      </div>
+      
+      <div class="rule-card card-green">
+        <h4>⚠️ Важно помнить!</h4>
+        <ul>
+          <li>Наречия <b>не являются</b> членами предложения сами по себе — они всегда обстоятельства</li>
+          <li>Наречия могут образовываться от числительных: <i>вдвое, втрое, дважды</i></li>
+          <li>Некоторые наречия пишутся через дефис: <i>еле-еле, точь-в-точь, во-первых</i></li>
+        </ul>
+      </div>
+    </div>
+    
+    <!-- ВКЛАДКА 7: СЛОВАРЬ -->
+    <div class="tab-content" id="tab-vocab">
+      <div class="rule-card card-blue">
+        <h4>🎒 Словарные слова 4 класса</h4>
+        <p style="margin-bottom:15px;"><i>Введи слово в поиск или кликни по слову, чтобы отметить его как выученное!</i></p>
+        <input type="text" class="vocab-search" id="vocabSearch" placeholder="🔍 Поиск слова...">
+        <div class="vocab-words" id="vocabWords"></div>
+        <p style="margin-top:15px; text-align:center; font-family:'Pangolin',cursive; color:#1565C0;">
+          Выучено: <span id="learnedCount">0</span> из <span id="totalCount">0</span>
+        </p>
+      </div>
+    </div>
+    
+    <!-- ВКЛАДКА 8: ТЕСТ -->
+    <div class="tab-content" id="tab-quiz">
+      <div class="quiz-section">
+        <h3>🏆 Проверь свои знания!</h3>
+        <p style="text-align:center; margin-bottom:20px; color:#666;">Ответь на 5 вопросов и узнай, как хорошо ты усвоил материал!</p>
+        
+        <div class="quiz-question" data-correct="1">
+          <p>1. Какое окончание у глагола II спряжения в форме 3-го лица единственного числа?</p>
+          <div class="quiz-options">
+            <div class="quiz-option" data-value="0">-ет</div>
+            <div class="quiz-option" data-value="1">-ит</div>
+            <div class="quiz-option" data-value="2">-ут</div>
+            <div class="quiz-option" data-value="3">-ат</div>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        
+        <div class="quiz-question" data-correct="2">
+          <p>2. В каком слове пишется разделительный Ъ?</p>
+          <div class="quiz-options">
+            <div class="quiz-option" data-value="0">вьюга</div>
+            <div class="quiz-option" data-value="1">соловьи</div>
+            <div class="quiz-option" data-value="2">подъём</div>
+            <div class="quiz-option" data-value="3">листья</div>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        
+        <div class="quiz-question" data-correct="1">
+          <p>3. К какому склонению относится слово «дочь»?</p>
+          <div class="quiz-options">
+            <div class="quiz-option" data-value="0">1-е склонение</div>
+            <div class="quiz-option" data-value="1">3-е склонение</div>
+            <div class="quiz-option" data-value="2">2-е склонение</div>
+            <div class="quiz-option" data-value="3">не склоняется</div>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        
+        <div class="quiz-question" data-correct="0">
+          <p>4. Как правильно?</p>
+          <div class="quiz-options">
+            <div class="quiz-option" data-value="0">учиться (что делать?)</div>
+            <div class="quiz-option" data-value="1">учится (что делать?)</div>
+            <div class="quiz-option" data-value="2">учиться (что делает?)</div>
+            <div class="quiz-option" data-value="3">все варианты верны</div>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        
+        <div class="quiz-question" data-correct="3">
+          <p>5. Перед каким союзом ВСЕГДА ставится запятая между однородными членами?</p>
+          <div class="quiz-options">
+            <div class="quiz-option" data-value="0">И</div>
+            <div class="quiz-option" data-value="1">ДА</div>
+            <div class="quiz-option" data-value="2">ИЛИ</div>
+            <div class="quiz-option" data-value="3">НО</div>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        
+        <button class="btn-check" id="checkQuiz" onclick="checkQuiz()">✅ Проверить ответы</button>
+        <button class="btn-check" id="resetQuiz" onclick="resetQuiz()" style="background:linear-gradient(135deg,#FF6B35,#FFD93D); display:none;">🔄 Пройти ещё раз</button>
+        
+        <div class="quiz-result" id="quizResult"></div>
+      </div>
+    </div>
+    
+  </div>
+  
+</div>
+
+<!-- Кнопка наверх -->
+<button class="scroll-top" id="scrollTopBtn" onclick="scrollToTop()">↑</button>
+
+<script>
+// ===== ГЕНЕРАЦИЯ ФОНА С БУКВАМИ И СЛОВАМИ =====
+function createLetterBackground() {
+  const container = document.getElementById('letterBackground');
+  const letters = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+  const words = ['ПРАВИЛО', 'БУКВА', 'СЛОВО', 'ЯЗЫК', 'РЕЧЬ', 'ЗНАК', 'ТЕКСТ', 'ПРЕДЛОЖЕНИЕ', 'ГРАММАТИКА', 'ОРФОГРАФИЯ'];
+  const colors = ['#FF6B35', '#FFD93D', '#6BCB77', '#4D96FF', '#9C27B0', '#E91E63', '#00BCD4'];
+  
+  // Создаём плавающие буквы
+  for (let i = 0; i < 40; i++) {
+    const letter = document.createElement('div');
+    letter.className = 'floating-letter';
+    letter.textContent = letters[Math.floor(Math.random() * letters.length)];
+    letter.style.left = Math.random() * 100 + '%';
+    letter.style.top = Math.random() * 100 + '%';
+    letter.style.fontSize = (Math.random() * 80 + 40) + 'px';
+    letter.style.color = colors[Math.floor(Math.random() * colors.length)];
+    letter.style.animationDuration = (Math.random() * 15 + 15) + 's';
+    letter.style.animationDelay = Math.random() * 10 + 's';
+    container.appendChild(letter);
+  }
+  
+  // Создаём плавающие слова
+  for (let i = 0; i < 15; i++) {
+    const word = document.createElement('div');
+    word.className = 'floating-word';
+    word.textContent = words[Math.floor(Math.random() * words.length)];
+    word.style.left = Math.random() * 100 + '%';
+    word.style.top = Math.random() * 100 + '%';
+    word.style.fontSize = (Math.random() * 30 + 20) + 'px';
+    word.style.color = colors[Math.floor(Math.random() * colors.length)];
+    word.style.animationDuration = (Math.random() * 20 + 20) + 's';
+    word.style.animationDelay = Math.random() * 15 + 's';
+    container.appendChild(word);
+  }
+}
+createLetterBackground();
+
+// ===== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК =====
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabContents = document.querySelectorAll('.tab-content');
+const completedTabs = new Set();
+
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tabId = btn.dataset.tab;
+    
+    tabBtns.forEach(b => b.classList.remove('active'));
+    tabContents.forEach(c => c.classList.remove('active'));
+    
+    btn.classList.add('active');
+    document.getElementById('tab-' + tabId).classList.add('active');
+    
+    completedTabs.add(tabId);
+    btn.classList.add('completed');
+    updateProgress();
+    
+    document.querySelector('.content-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// ===== АККОРДЕОНЫ =====
+function toggleAccordion(header) {
+  const body = header.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  
+  const accordion = header.parentElement;
+  accordion.querySelectorAll('.accordion-body').forEach(b => b.classList.remove('open'));
+  accordion.querySelectorAll('.accordion-header').forEach(h => h.classList.remove('open'));
+  
+  if (!isOpen) {
+    body.classList.add('open');
+    header.classList.add('open');
+  }
+}
+
+// ===== ИНТЕРАКТИВНАЯ ТАБЛИЦА ПРИЛАГАТЕЛЬНЫХ =====
+document.querySelectorAll('#adjTable td[data-question]').forEach(td => {
+  td.addEventListener('click', function() {
+    document.querySelectorAll('#adjTable td').forEach(c => c.classList.remove('highlight'));
+    this.classList.add('highlight');
+    const question = this.dataset.question;
+    const originalText = this.textContent;
+    this.textContent = question;
+    setTimeout(() => {
+      this.textContent = originalText;
+      this.classList.remove('highlight');
+    }, 1500);
+  });
+});
+
+// ===== СЛОВАРНЫЕ СЛОВА =====
+const vocabList = [
+  'автомобиль', 'агроном', 'аллея', 'аппетит', 'багаж', 'беседа', 'библиотека',
+  'богатство', 'велосипед', 'вокзал', 'горизонт', 'директор', 'железо', 'инженер',
+  'календарь', 'каникулы', 'кастрюля', 'километр', 'командир', 'комбайн', 'космонавт',
+  'костёр', 'медленно', 'металл', 'пассажир', 'пейзаж', 'портрет', 'правительство',
+  'председатель', 'прекрасный', 'путешественник', 'расстояние', 'сверкать', 'свобода',
+  'сеялка', 'тарелка', 'телевизор', 'тепловоз', 'хлебороб', 'хозяйство', 'шестнадцать',
+  'шофёр', 'экскурсия', 'электричество', 'электровоз', 'аккуратно', 'берёза', 'воробей',
+  'воскресенье', 'герой', 'декабрь', 'здравствуй', 'интересный', 'капуста', 'карандаш',
+  'картофель', 'килограмм', 'коллектив', 'компьютер', 'Кремль', 'лестница', 'магазин',
+  'медведь', 'Москва', 'ноябрь', 'однажды', 'октябрь', 'пальто', 'помидор', 'понедельник',
+  'праздник', 'пшеница', 'пятница', 'ракета', 'растение', 'Россия', 'самолёт', 'сентябрь',
+  'собака', 'спасибо', 'суббота', 'тетрадь', 'товарищ', 'трактор', 'четверг', 'чувство', 'ягода'
+];
+
+const learnedWords = new Set();
+const vocabContainer = document.getElementById('vocabWords');
+const vocabSearch = document.getElementById('vocabSearch');
+
+function renderVocab(filter = '') {
+  vocabContainer.innerHTML = '';
+  const filtered = vocabList.filter(w => w.toLowerCase().includes(filter.toLowerCase()));
+  filtered.forEach(word => {
+    const span = document.createElement('span');
+    span.className = 'vocab-word' + (learnedWords.has(word) ? ' learned' : '');
+    span.textContent = word;
+    span.onclick = () => toggleLearned(word, span);
+    vocabContainer.appendChild(span);
+  });
+  document.getElementById('totalCount').textContent = vocabList.length;
+  document.getElementById('learnedCount').textContent = learnedWords.size;
+}
+
+function toggleLearned(word, element) {
+  if (learnedWords.has(word)) {
+    learnedWords.delete(word);
+    element.classList.remove('learned');
+  } else {
+    learnedWords.add(word);
+    element.classList.add('learned');
+  }
+  document.getElementById('learnedCount').textContent = learnedWords.size;
+  updateProgress();
+}
+
+vocabSearch.addEventListener('input', (e) => {
+  renderVocab(e.target.value);
+});
+
+renderVocab();
+
+// ===== ПРОГРЕСС-БАР =====
+function updateProgress() {
+  const totalTabs = tabBtns.length;
+  const progress = Math.round((completedTabs.size / totalTabs) * 100);
+  document.getElementById('progressFill').style.width = progress + '%';
+  document.getElementById('progressFill').textContent = progress + '%';
+  document.getElementById('progressPercent').textContent = progress + '%';
+}
+
+// ===== ТЕСТ =====
+let quizAnswered = false;
+
+document.querySelectorAll('.quiz-option').forEach(option => {
+  option.addEventListener('click', function() {
+    if (quizAnswered) return;
+    const question = this.closest('.quiz-question');
+    question.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+    this.classList.add('selected');
+  });
+});
+
+function checkQuiz() {
+  if (quizAnswered) return;
+  
+  const questions = document.querySelectorAll('.quiz-question');
+  let correct = 0;
+  let allAnswered = true;
+  
+  questions.forEach(q => {
+    const selected = q.querySelector('.quiz-option.selected');
+    if (!selected) {
+      allAnswered = false;
+      return;
+    }
+    
+    const correctValue = q.dataset.correct;
+    const selectedValue = selected.dataset.value;
+    const feedback = q.querySelector('.quiz-feedback');
+    
+    if (selectedValue === correctValue) {
+      correct++;
+      q.classList.add('correct');
+      selected.classList.add('correct-answer');
+      feedback.textContent = '✅ Правильно! Молодец!';
+      feedback.className = 'quiz-feedback show correct';
+    } else {
+      q.classList.add('incorrect');
+      selected.classList.add('wrong-answer');
+      q.querySelectorAll('.quiz-option').forEach(o => {
+        if (o.dataset.value === correctValue) {
+          o.classList.add('correct-answer');
+        }
+      });
+      feedback.textContent = '❌ Неправильно. Правильный ответ выделен зелёным.';
+      feedback.className = 'quiz-feedback show incorrect';
+    }
+  });
+  
+  if (!allAnswered) {
+    alert('Пожалуйста, ответь на все вопросы!');
+    return;
+  }
+  
+  quizAnswered = true;
+  document.getElementById('checkQuiz').style.display = 'none';
+  document.getElementById('resetQuiz').style.display = 'block';
+  
+  const result = document.getElementById('quizResult');
+  let message = '';
+  if (correct === 5) message = '🏆 Отлично! Ты настоящий знаток! 5 из 5!';
+  else if (correct >= 3) message = '👍 Хороший результат! ' + correct + ' из 5 правильных ответов!';
+  else message = '📚 Нужно ещё повторить материал. ' + correct + ' из 5 правильных ответов.';
+  
+  result.textContent = message;
+  result.classList.add('show');
+  
+  completedTabs.add('quiz');
+  document.querySelector('[data-tab="quiz"]').classList.add('completed');
+  updateProgress();
+}
+
+function resetQuiz() {
+  quizAnswered = false;
+  document.querySelectorAll('.quiz-question').forEach(q => {
+    q.classList.remove('correct', 'incorrect');
+    q.querySelectorAll('.quiz-option').forEach(o => {
+      o.classList.remove('selected', 'correct-answer', 'wrong-answer');
+    });
+    q.querySelector('.quiz-feedback').classList.remove('show');
+  });
+  document.getElementById('checkQuiz').style.display = 'block';
+  document.getElementById('resetQuiz').style.display = 'none';
+  document.getElementById('quizResult').classList.remove('show');
+}
+
+// ===== КНОПКА НАВЕРХ =====
+const scrollTopBtn = document.getElementById('scrollTopBtn');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 300) {
+    scrollTopBtn.classList.add('visible');
+  } else {
+    scrollTopBtn.classList.remove('visible');
+  }
+});
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Инициализация прогресса
+updateProgress();
+</script>
+
+</body>
+</html>
